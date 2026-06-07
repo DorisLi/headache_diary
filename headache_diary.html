@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>头痛日记</title>
+<style>
+:root{--blue:#378ADD;--bl:#E6F1FB;--bd:#0C447C;--gl:#EAF3DE;--gm:#639922;--gd:#27500A;--red:#E24B4A;--amb:#BA7517;--bg:#f7f7f5;--card:#ffffff;--brd:rgba(0,0,0,0.1);--brdm:rgba(0,0,0,0.18);--tx:#1a1a18;--tx2:#5f5e5a;--tx3:#9a9890;--pb:#f0ede8;--r:12px;--rsm:8px;--rp:24px;}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a18;--card:#252523;--brd:rgba(255,255,255,0.1);--brdm:rgba(255,255,255,0.18);--tx:#f0ede8;--tx2:#9a9890;--tx3:#5f5e5a;--pb:#2e2e2c;--bl:#0C447C;--bd:#B5D4F4;--gl:#27500A;--gd:#C0DD97;}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;max-width:480px;margin:0 auto;}
+.app-hdr{padding:16px 20px 0;display:flex;align-items:center;gap:10px;}
+.icon{width:36px;height:36px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.icon svg{width:20px;height:20px;fill:#fff;}
+.atitle{font-size:17px;font-weight:600;letter-spacing:-.3px;}
+.asub{font-size:12px;color:var(--tx3);margin-top:1px;}
+.tabbar{display:flex;margin:14px 20px 0;background:var(--pb);border-radius:var(--r);padding:3px;gap:2px;}
+.tab{flex:1;padding:8px 0;text-align:center;font-size:14px;font-weight:500;color:var(--tx2);cursor:pointer;border-radius:10px;transition:background .15s,color .15s;}
+.tab.active{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.screen{display:none;padding:14px 20px 40px;}
+.screen.active{display:block;}
+.card{background:var(--card);border:0.5px solid var(--brd);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.card-accent{background:var(--bl);border:0.5px solid var(--blue);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.sl{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.sl-blue{font-size:11px;font-weight:600;color:var(--bd);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.sln{font-weight:400;font-size:11px;text-transform:none;letter-spacing:0;}
+.pc{text-align:center;}
+.pb{font-size:52px;font-weight:700;line-height:1;letter-spacing:-2px;transition:color .2s;}
+.pd{font-size:13px;color:var(--tx2);margin:4px 0 14px;}
+input[type=range]{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--brd);border-radius:3px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--blue);box-shadow:0 2px 6px rgba(55,138,221,.35);cursor:pointer;}
+.plbl{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-top:8px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.gp{padding:13px 10px;border-radius:var(--rsm);border:0.5px solid var(--brdm);background:var(--pb);font-size:15px;color:var(--tx2);cursor:pointer;text-align:center;line-height:1.35;user-select:none;transition:all .15s;}
+.gp .sub{font-size:11px;opacity:.65;display:block;margin-top:2px;}
+.gp.sel{background:var(--bl);border-color:var(--blue);color:var(--bd);font-weight:600;}
+.pw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.sp{padding:9px 15px;border-radius:var(--rp);border:0.5px solid var(--brdm);background:var(--pb);font-size:14px;color:var(--tx2);cursor:pointer;user-select:none;transition:all .15s;}
+.sp.sel{background:var(--bl);border-color:var(--blue);color:var(--bd);font-weight:500;}
+.ar{display:flex;gap:8px;margin-top:6px;}
+.ar input{flex:1;padding:9px 14px;border-radius:var(--rp);border:0.5px solid var(--brdm);background:var(--pb);color:var(--tx);font-size:14px;outline:none;}
+.ar input::placeholder{color:var(--tx3);}
+.ar button{padding:9px 16px;border-radius:var(--rp);border:0.5px solid var(--brdm);background:var(--pb);color:var(--tx2);font-size:14px;cursor:pointer;white-space:nowrap;font-weight:500;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:var(--rp);background:var(--bl);border:0.5px solid var(--blue);color:var(--bd);font-size:13px;}
+.crm{cursor:pointer;font-size:15px;opacity:.6;line-height:1;}
+.slr{display:flex;align-items:center;gap:12px;}
+.slr input[type=range]{flex:1;}
+.slrv{font-size:18px;font-weight:600;min-width:48px;text-align:right;}
+.trow{display:flex;align-items:center;gap:10px;}
+.trow label{font-size:13px;color:var(--tx2);white-space:nowrap;}
+.trow input[type=time]{flex:1;padding:9px 12px;border-radius:var(--rsm);border:0.5px solid var(--brdm);background:var(--pb);color:var(--tx);font-size:15px;outline:none;-webkit-appearance:none;}
+.xhint{font-size:11px;color:var(--tx3);margin-top:6px;display:flex;align-items:center;gap:4px;}
+.xdot{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block;}
+.xind{font-size:12px;color:var(--blue);margin-top:4px;display:none;}
+textarea.ni{width:100%;padding:10px 12px;border-radius:var(--rsm);border:0.5px solid var(--brd);background:var(--pb);color:var(--tx);font-size:14px;resize:none;height:68px;font-family:inherit;outline:none;line-height:1.6;}
+textarea.ni::placeholder{color:var(--tx3);}
+.sbtn{width:100%;padding:17px;border-radius:var(--r);border:none;background:var(--blue);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px;letter-spacing:-.2px;}
+.sbtn:active{opacity:.85;}
+.dv{height:0.5px;background:var(--brd);margin:10px 0;}
+.toast{text-align:center;background:#085041;color:#9FE1CB;padding:9px 24px;border-radius:24px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s;margin-bottom:10px;}
+.toast.show{opacity:1;}
+.add-med-btn{width:100%;padding:11px;border-radius:var(--rp);border:0.5px dashed var(--brdm);background:transparent;color:var(--blue);font-size:14px;font-weight:500;cursor:pointer;margin-top:4px;}
+.med-entry{background:var(--pb);border-radius:var(--rsm);padding:12px 14px;margin-bottom:8px;position:relative;}
+.med-num{font-size:11px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.med-rm{position:absolute;top:10px;right:12px;font-size:20px;color:var(--tx3);cursor:pointer;line-height:1;}
+.edit-banner{background:var(--bl);border:0.5px solid var(--blue);border-radius:var(--rsm);padding:10px 14px;font-size:13px;color:var(--bd);margin-bottom:10px;display:none;justify-content:space-between;align-items:center;}
+.cancel-edit{font-size:13px;color:var(--bd);cursor:pointer;font-weight:600;padding:4px 8px;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.sc{background:var(--pb);border-radius:var(--rsm);padding:12px 14px;}
+.sv2{font-size:26px;font-weight:700;color:var(--tx);letter-spacing:-1px;}
+.slb2{font-size:12px;color:var(--tx2);margin-top:2px;}
+.le{background:var(--card);border:0.5px solid var(--brd);border-radius:var(--r);padding:12px 16px;margin-bottom:8px;}
+.le-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.le-dt{font-size:13px;color:var(--tx2);}
+.le-pain{font-size:20px;font-weight:700;letter-spacing:-.5px;}
+.le-row{font-size:12px;color:var(--tx2);margin-top:4px;line-height:1.65;}
+.le-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.le-tag{font-size:11px;padding:3px 9px;border-radius:10px;background:var(--pb);color:var(--tx2);}
+.le-bg{font-size:11px;color:var(--tx3);margin-top:6px;}
+.edit-btn{font-size:12px;color:var(--blue);cursor:pointer;padding:4px 8px;border-radius:6px;border:0.5px solid var(--blue);background:var(--bl);margin-top:8px;display:inline-block;font-weight:500;}
+.del-btn{font-size:12px;color:var(--red);cursor:pointer;padding:4px 8px;border-radius:6px;border:0.5px solid var(--red);background:#FCEBEB;margin-top:8px;margin-left:6px;display:inline-block;font-weight:500;}
+@media(prefers-color-scheme:dark){.del-btn{background:#501313;}}
+.en{background:var(--bl);border-radius:var(--rsm);padding:10px 14px;font-size:13px;color:var(--bd);margin-bottom:12px;}
+.eb{font-size:12.5px;line-height:1.9;color:var(--tx);white-space:pre-wrap;background:var(--pb);border-radius:var(--rsm);padding:14px;min-height:80px;font-family:'Courier New',monospace;}
+.btns2{display:flex;gap:10px;margin-top:10px;}
+.cpb{flex:1;padding:14px;border-radius:var(--r);border:0.5px solid var(--brdm);background:var(--card);font-size:15px;font-weight:500;color:var(--tx);cursor:pointer;}
+.ph{margin-bottom:14px;}
+.ph h2{font-size:20px;font-weight:700;letter-spacing:-.4px;}
+.ph p{font-size:13px;color:var(--tx2);margin-top:3px;}
+.empty{text-align:center;padding:2.5rem 0;color:var(--tx3);font-size:14px;}
+.day-group{margin-bottom:18px;}
+.day-label{font-size:12px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;padding-left:2px;}
+</style>
+</head>
+<body>
+<div class="app-hdr">
+  <div class="icon"><svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 1.5a6.5 6.5 0 110 13 6.5 6.5 0 010-13zM10 6a1 1 0 00-1 1v3.586l-2.207 2.207a1 1 0 001.414 1.414L10.5 11.5a1 1 0 00.293-.707V7a1 1 0 00-1-1z"/></svg></div>
+  <div><div class="atitle">头痛日记</div><div class="asub">Headache Diary</div></div>
+</div>
+<div class="tabbar">
+  <div class="tab active" onclick="sw('record')">记录</div>
+  <div class="tab" onclick="sw('log')">历史</div>
+  <div class="tab" onclick="sw('export')">导出</div>
+</div>
+
+<!-- RECORD -->
+<div class="screen active" id="screen-record">
+  <div class="toast" id="toast">已保存 ✓</div>
+  <div class="edit-banner" id="edit-banner">
+    <span id="edit-banner-txt">正在编辑</span>
+    <span class="cancel-edit" onclick="cancelEdit()">取消</span>
+  </div>
+
+  <!-- DAILY BACKGROUND — filled once per day -->
+  <div class="card-accent" id="bg-card">
+    <div class="sl-blue">今日背景 <span style="font-weight:400;font-size:11px;text-transform:none;letter-spacing:0;">每天只填一次</span></div>
+    <div style="font-size:13px;color:var(--bd);margin-bottom:10px;">前一晚睡眠时长</div>
+    <div class="slr">
+      <span style="font-size:13px;color:var(--bd);">时长</span>
+      <input type="range" min="3" max="12" value="7" step="0.5" id="sl-slider" oninput="upSl(this.value)">
+      <span class="slrv" id="sl-val" style="color:var(--bd);">7 小时</span>
+    </div>
+    <div class="dv" style="border-color:rgba(55,138,221,0.2);margin-top:12px;"></div>
+    <div style="font-size:13px;color:var(--bd);margin:10px 0 8px;">月经期</div>
+    <div class="pw" id="mens-pills" style="margin-bottom:0;">
+      <div class="sp" onclick="solo(this,'mens-pills')" style="font-size:14px;">是</div>
+      <div class="sp" onclick="solo(this,'mens-pills')" style="font-size:14px;">否</div>
+    </div>
+  </div>
+
+  <!-- ATTACK DETAILS -->
+  <div class="card">
+    <div class="sl">本次发作</div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:8px;">发作时间</div>
+    <div class="trow" style="margin-bottom:14px;">
+      <label>几点</label>
+      <input type="time" id="onset-time">
+    </div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:8px;">疼痛程度</div>
+    <div class="pc">
+      <div class="pb" id="pnum">5</div>
+      <div class="pd" id="pdesc">中等疼痛</div>
+      <input type="range" min="1" max="10" value="5" step="1" id="pslider" oninput="upP(this.value)">
+      <div class="plbl"><span>轻微 1</span><span>10 剧烈</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sl">头痛性质</div>
+    <div class="pw" id="quality-pills">
+      <div class="sp" onclick="solo(this,'quality-pills')">搏动性<span style="display:block;font-size:11px;opacity:.6;margin-top:2px;">一跳一跳</span></div>
+      <div class="sp" onclick="solo(this,'quality-pills')">压迫性<span style="display:block;font-size:11px;opacity:.6;margin-top:2px;">像被勒住</span></div>
+      <div class="sp" onclick="solo(this,'quality-pills')">刺痛</div>
+      <div class="sp" onclick="solo(this,'quality-pills')">混合</div>
+    </div>
+    <div style="font-size:13px;color:var(--tx2);margin:10px 0 8px;">活动后是否加重？</div>
+    <div class="pw" id="worsen-pills" style="margin-bottom:0;">
+      <div class="sp" onclick="solo(this,'worsen-pills')">是</div>
+      <div class="sp" onclick="solo(this,'worsen-pills')">否</div>
+      <div class="sp" onclick="solo(this,'worsen-pills')">不确定</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sl">疼痛位置</div>
+    <div class="pw" id="loc-pills">
+      <div class="sp" onclick="tog(this)">单侧（左）</div>
+      <div class="sp" onclick="tog(this)">单侧（右）</div>
+      <div class="sp" onclick="tog(this)">双侧</div>
+      <div class="sp" onclick="tog(this)">后脑 / 颈部</div>
+      <div class="sp" onclick="tog(this)">全头</div>
+      <div class="sp" onclick="tog(this)">前额 / 眼眶</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sl">持续时长</div>
+    <div class="pw" id="dur-pills">
+      <div class="sp" onclick="solo(this,'dur-pills')">30分钟内</div>
+      <div class="sp" onclick="solo(this,'dur-pills')">1–2小时</div>
+      <div class="sp" onclick="solo(this,'dur-pills')">半天</div>
+      <div class="sp" onclick="solo(this,'dur-pills')">整天</div>
+      <div class="sp" onclick="solo(this,'dur-pills')">超过一天</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sl">伴随症状 <span class="sln">（可多选 + 自填）</span></div>
+    <div class="pw" id="symp-pills">
+      <div class="sp" onclick="tog(this)">恶心</div>
+      <div class="sp" onclick="tog(this)">畏光</div>
+      <div class="sp" onclick="tog(this)">畏声</div>
+      <div class="sp" onclick="tog(this)">颈部僵硬</div>
+      <div class="sp" onclick="tog(this)">视觉变化</div>
+      <div class="sp" onclick="tog(this)">头晕</div>
+    </div>
+    <div class="chips" id="symp-chips"></div>
+    <div class="ar"><input type="text" id="si" placeholder="其他症状…" onkeydown="if(event.key==='Enter')addC('symp')"><button onclick="addC('symp')">+ 添加</button></div>
+  </div>
+
+  <div class="card">
+    <div class="sl">本次发作诱因 <span class="sln">（可多选 + 自填）</span></div>
+    <div class="pw" id="trig-pills">
+      <div class="sp" onclick="tog(this)">漏餐</div>
+      <div class="sp" onclick="tog(this)">饮水不足</div>
+      <div class="sp" onclick="tog(this)">咖啡因</div>
+      <div class="sp" onclick="tog(this)">屏幕时间长</div>
+      <div class="sp" onclick="tog(this)">压力事件</div>
+      <div class="sp" onclick="tog(this)">天气变化</div>
+      <div class="sp" onclick="tog(this)">强光 / 噪音</div>
+      <div class="sp" onclick="tog(this)">饮酒</div>
+    </div>
+    <div class="chips" id="trig-chips"></div>
+    <div class="ar"><input type="text" id="ti" placeholder="其他诱因…" onkeydown="if(event.key==='Enter')addC('trig')"><button onclick="addC('trig')">+ 添加</button></div>
+  </div>
+
+  <div class="card">
+    <div class="sl">止痛药（本次发作）</div>
+    <div id="med-list"></div>
+    <button class="add-med-btn" onclick="addMedDose()">+ 添加一次服药</button>
+  </div>
+
+  <div class="card">
+    <div class="sl">备注（可选）</div>
+    <textarea class="ni" id="ni" placeholder="中文或英文均可，中文会自动翻译…"></textarea>
+    <div class="xind" id="xind">正在翻译…</div>
+    <div class="xhint"><span class="xdot"></span> 中文备注将自动翻译成英文</div>
+  </div>
+
+  <button class="sbtn" id="save-btn" onclick="doSave()">保存这次发作记录</button>
+</div>
+
+<!-- LOG -->
+<div class="screen" id="screen-log">
+  <div class="ph"><h2>历史记录</h2><p id="lsub"></p></div>
+  <div class="sg" id="sg"></div>
+  <div id="ll"></div>
+</div>
+
+<!-- EXPORT -->
+<div class="screen" id="screen-export">
+  <div class="ph"><h2>医生报告</h2><p>英文摘要，方便带去门诊</p></div>
+  <div class="en">备注中的中文已自动翻译为英文</div>
+  <div class="eb" id="eb">加载中…</div>
+  <div class="btns2">
+    <button class="cpb" id="cpb" onclick="doCopy()">复制文字</button>
+    <button class="cpb" id="dlb" onclick="doDownload()">下载文件</button>
+  </div>
+</div>
+
+<script>
+var DK='hd_v5';
+var D={attacks:[],sympC:[],trigC:[]};
+try{var r=localStorage.getItem(DK);if(r)D=JSON.parse(r);}catch(e){}
+
+// migrate old format
+try{var old=localStorage.getItem('hd_v4');if(old){var od=JSON.parse(old);if(od.entries&&od.entries.length&&!D.attacks.length){D.attacks=od.entries.map(function(e){return{date:e.date,onsetTime:e.tod||'',pain:e.pain,loc:e.loc||[],dur:e.dur||'',symp:e.symp||[],trig:e.trig||[],doses:e.doses||[],nzh:e.nzh||'',nen:e.nen||'',sleep:e.sleep||7,mens:''};});sv();}}}catch(e){}
+
+var medDoses=[];var editIdx=-1;
+var pdz=['','轻微不适','轻微疼痛','轻微疼痛','中等偏轻','中等疼痛','明显疼痛','明显疼痛','严重疼痛','严重疼痛','极度疼痛'];
+
+function pad(n){return n<10?'0'+n:''+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function nowTime(){var n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
+function fzh(s){var p=s.split('-');return p[1]+'月'+p[2]+'日';}
+function fen(s){var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var p=s.split('-');return mo[+p[1]-1]+' '+parseInt(p[2])+', '+p[0];}
+
+function upP(v){var c=v>=8?'#E24B4A':v>=5?'#BA7517':'#3B6D11';document.getElementById('pnum').textContent=v;document.getElementById('pnum').style.color=c;document.getElementById('pdesc').textContent=pdz[v]||'';}
+function upSl(v){document.getElementById('sl-val').textContent=parseFloat(v)+' 小时';}
+function tog(el){el.classList.toggle('sel');}
+function solo(el,pid){document.querySelectorAll('#'+pid+' .sp,#'+pid+' .gp').forEach(function(b){b.classList.remove('sel');});el.classList.add('sel');}
+function addC(t){var i=document.getElementById(t==='symp'?'si':'ti');var v=i.value.trim();if(!v)return;D[t==='symp'?'sympC':'trigC'].push(v);i.value='';sv();rChips();}
+function rmC(t,i){D[t==='symp'?'sympC':'trigC'].splice(i,1);sv();rChips();}
+function rChips(){['symp','trig'].forEach(function(t){var arr=t==='symp'?D.sympC:D.trigC;document.getElementById(t+'-chips').innerHTML=arr.map(function(v,i){return '<span class="chip">'+v+'<span class="crm" onclick="rmC(\''+t+'\','+i+')">×</span></span>';}).join('');});}
+
+function addMedDose(){medDoses.push({time:nowTime(),delay:'',relief:''});renderMeds();}
+function rmMed(i){medDoses.splice(i,1);renderMeds();}
+function setMed(i,f,v){medDoses[i][f]=v;renderMeds();}
+function renderMeds(){
+  var ml=document.getElementById('med-list');
+  if(!medDoses.length){ml.innerHTML='<div style="font-size:13px;color:var(--tx3);padding:4px 0 8px;">本次未服药</div>';return;}
+  var h='';
+  medDoses.forEach(function(d,i){
+    h+='<div class="med-entry"><div class="med-num">第'+(i+1)+'次服药</div><span class="med-rm" onclick="rmMed('+i+')">×</span>';
+    h+='<div style="font-size:13px;color:var(--tx2);margin-bottom:6px;">头痛多久才吃？</div><div class="pw" style="margin-bottom:10px;">';
+    ['立刻','30分钟内','1小时后','2小时以上'].forEach(function(v){h+='<div class="sp'+(d.delay===v?' sel':'')+'" onclick="setMed('+i+',\'delay\',\''+v+'\')">'+v+'</div>';});
+    h+='</div><div style="font-size:13px;color:var(--tx2);margin-bottom:6px;">几点吃的？</div>';
+    h+='<div class="trow" style="margin-bottom:10px;"><label>时间</label><input type="time" value="'+d.time+'" onchange="setMed('+i+',\'time\',this.value)"></div>';
+    h+='<div style="font-size:13px;color:var(--tx2);margin-bottom:6px;">多久见效？</div><div class="pw">';
+    ['30分钟内','1小时','2小时','没有效果'].forEach(function(v){h+='<div class="sp'+(d.relief===v?' sel':'')+'" onclick="setMed('+i+',\'relief\',\''+v+'\')">'+v+'</div>';});
+    h+='</div></div>';
+  });
+  ml.innerHTML=h;
+}
+
+function gsel(pid){var r=[];document.querySelectorAll('#'+pid+' .sp.sel,#'+pid+' .gp.sel').forEach(function(p){r.push(p.childNodes[0].textContent.trim());});return r;}
+function sv(){try{localStorage.setItem(DK,JSON.stringify(D));}catch(e){}}
+
+async function xlate(zh){
+  if(!zh||!/[\u4e00-\u9fff]/.test(zh))return zh;
+  try{var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,messages:[{role:'user',content:'Translate to English. Return ONLY the translation:\n\n'+zh}]})});var j=await res.json();return(j.content&&j.content[0]&&j.content[0].text)||zh;}catch(e){return zh;}
+}
+
+async function doSave(){
+  var nzh=document.getElementById('ni').value.trim();
+  var nen='';
+  if(nzh){document.getElementById('xind').style.display='block';nen=await xlate(nzh);document.getElementById('xind').style.display='none';}
+  var sy=gsel('symp-pills').concat(D.sympC.slice());
+  var tr=gsel('trig-pills').concat(D.trigC.slice());
+  var onsetTime=document.getElementById('onset-time').value||nowTime();
+  var attack={
+    date:editIdx>=0?D.attacks[editIdx].date:todayStr(),
+    onsetTime:onsetTime,
+    pain:parseInt(document.getElementById('pslider').value),
+    quality:gsel('quality-pills')[0]||'',worsen:gsel('worsen-pills')[0]||'',
+    loc:gsel('loc-pills'),dur:gsel('dur-pills')[0]||'',
+    symp:sy,trig:tr,doses:medDoses.slice(),
+    sleep:parseFloat(document.getElementById('sl-slider').value),
+    mens:gsel('mens-pills')[0]||'',
+    nzh:nzh,nen:nen
+  };
+  if(editIdx>=0){D.attacks[editIdx]=attack;editIdx=-1;}
+  else{D.attacks.unshift(attack);}
+  sv();
+  var t=document.getElementById('toast');t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);
+  resetF();
+}
+
+function loadForEdit(idx){
+  var e=D.attacks[idx];editIdx=idx;
+  document.getElementById('edit-banner').style.display='flex';
+  document.getElementById('edit-banner-txt').textContent=fzh(e.date)+' '+e.onsetTime+' 的记录（编辑中）';
+  document.getElementById('save-btn').textContent='保存修改';
+  document.getElementById('pslider').value=e.pain;upP(e.pain);
+  document.getElementById('onset-time').value=e.onsetTime||'';
+  document.getElementById('sl-slider').value=e.sleep||7;upSl(e.sleep||7);
+  document.querySelectorAll('.sp,.gp').forEach(function(p){p.classList.remove('sel');});
+  function selP(pid,vals){if(!vals)return;var arr=Array.isArray(vals)?vals:[vals];document.querySelectorAll('#'+pid+' .sp,#'+pid+' .gp').forEach(function(p){if(arr.indexOf(p.childNodes[0].textContent.trim())>=0)p.classList.add('sel');});}
+  selP('quality-pills',e.quality);selP('worsen-pills',e.worsen);selP('loc-pills',e.loc);selP('dur-pills',e.dur);selP('symp-pills',e.symp);selP('trig-pills',e.trig);
+  if(e.mens)selP('mens-pills',e.mens);
+  medDoses=(e.doses||[]).slice();renderMeds();
+  var knownS=['恶心','畏光','畏声','颈部僵硬','视觉变化','头晕'];
+  var knownT=['漏餐','饮水不足','咖啡因','屏幕时间长','压力事件','天气变化','强光 / 噪音','饮酒'];
+  D.sympC=[];D.trigC=[];
+  (e.symp||[]).forEach(function(s){if(knownS.indexOf(s)<0)D.sympC.push(s);});
+  (e.trig||[]).forEach(function(t){if(knownT.indexOf(t)<0)D.trigC.push(t);});
+  rChips();
+  document.getElementById('ni').value=e.nzh||'';
+  sw('record');window.scrollTo(0,0);
+}
+
+function cancelEdit(){editIdx=-1;document.getElementById('edit-banner').style.display='none';document.getElementById('save-btn').textContent='保存这次发作记录';resetF();}
+
+function delAttack(idx){if(!confirm('删除这条记录？'))return;D.attacks.splice(idx,1);sv();renderLog();}
+
+function resetF(){
+  document.getElementById('pslider').value=5;upP(5);
+  document.getElementById('onset-time').value=nowTime();
+  document.getElementById('sl-slider').value=7;upSl(7);
+  document.querySelectorAll('.sp,.gp').forEach(function(p){p.classList.remove('sel');});
+  medDoses=[];renderMeds();
+  document.getElementById('ni').value='';
+  D.sympC=[];D.trigC=[];sv();rChips();
+  if(editIdx<0){document.getElementById('edit-banner').style.display='none';document.getElementById('save-btn').textContent='保存这次发作记录';}
+}
+
+var LM={'单侧（左）':'Left side','单侧（右）':'Right side','双侧':'Both sides','后脑 / 颈部':'Occipital/neck','全头':'Whole head','前额 / 眼眶':'Forehead/eye'};
+var DM={'30分钟内':'<30 min','1–2小时':'1–2 hrs','半天':'Half day','整天':'Full day','超过一天':'>1 day'};
+var SM={'恶心':'Nausea','畏光':'Photophobia','畏声':'Phonophobia','颈部僵硬':'Neck stiffness','视觉变化':'Visual disturbance','头晕':'Dizziness'};
+var TM={'漏餐':'Skipped meal','饮水不足':'Dehydration','咖啡因':'Caffeine','屏幕时间长':'Prolonged screen use','压力事件':'Stress event','天气变化':'Weather change','强光 / 噪音':'Bright light/noise'};
+var DLM={'立刻':'immediately','30分钟内':'within 30 min','1小时后':'~1 hr after onset','2小时以上':'2+ hrs after onset'};
+var RM={'30分钟内':'within 30 min','1小时':'within 1 hr','2小时':'within 2 hrs','没有效果':'no relief'};
+function enA(arr,map){return(arr||[]).map(function(v){return map[v]||v;});}
+
+function bExport(){
+  var as=D.attacks;if(!as.length)return 'No entries recorded yet.';
+  var n=as.length;
+  var avg=(as.reduce(function(a,b){return a+b.pain;},0)/n).toFixed(1);
+  var md=as.filter(function(a){return a.doses&&a.doses.length>0;}).length;
+  var ne=as.filter(function(a){return a.doses&&a.doses.some(function(d){return d.relief==='没有效果';});}).length;
+  var asl=(as.reduce(function(a,b){return a+(b.sleep||0);},0)/n).toFixed(1);
+  var lines=['HEADACHE DIARY — PHYSICIAN REPORT','Generated: '+new Date().toLocaleDateString('en-CA'),'','SUMMARY','  Attacks logged       : '+n,'  Avg pain score       : '+avg+' / 10','  Attacks with meds    : '+md,'  Medication no relief : '+ne+' time(s)','  Avg sleep prior night: '+asl+' hrs','','FAMILY HISTORY: Maternal — migraine/headache disorder (mother, maternal grandfather)','','--- ATTACK LOG (most recent first) ---',''];
+  as.slice(0,20).forEach(function(e){
+    var l=fen(e.date)+(e.onsetTime?' at '+e.onsetTime:'')+'  |  Pain: '+e.pain+'/10';
+    if(e.dur)l+='\n  Duration   : '+(DM[e.dur]||e.dur);
+    if(e.quality)l+='\n  Quality    : '+({'搏动性':'Throbbing','压迫性':'Pressing/tightening','刺痛':'Stabbing','混合':'Mixed'}[e.quality]||e.quality);
+    if(e.worsen)l+='\n  On activity: '+({'是':'Worsens','否':'Does not worsen','不确定':'Uncertain'}[e.worsen]||e.worsen);
+    if(e.loc&&e.loc.length)l+='\n  Location   : '+enA(e.loc,LM).join(', ');
+    if(e.sleep)l+='\n  Sleep      : '+e.sleep+' hrs (prior night)';
+    if(e.mens==='是')l+='\n  Menstrual  : Yes';
+    var sy=enA(e.symp,SM);var tr=enA(e.trig,TM);
+    if(sy.length)l+='\n  Symptoms   : '+sy.join(', ');
+    if(tr.length)l+='\n  Triggers   : '+tr.join(', ');
+    if(e.doses&&e.doses.length){e.doses.forEach(function(d,di){var mi='Dose '+(di+1);if(d.time)mi+=', taken at '+d.time;if(d.delay)mi+=', '+(DLM[d.delay]||d.delay);if(d.relief)mi+=', relief '+(RM[d.relief]||d.relief);l+='\n  Med dose '+(di+1)+'  : '+mi;});}
+    else{l+='\n  Medication : none taken';}
+    var note=e.nen||e.nzh||'';if(note)l+='\n  Notes      : '+note;
+    lines.push(l,'');
+  });
+  return lines.join('\n');
+}
+
+function doCopy(){var txt=bExport();if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){var b=document.getElementById('cpb');b.textContent='已复制 ✓';setTimeout(function(){b.textContent='复制文字';},2500);});}}
+function doDownload(){var txt=bExport();var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);var d=new Date();a.download='headache_report_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);var b=document.getElementById('dlb');b.textContent='已下载 ✓';setTimeout(function(){b.textContent='下载文件';},2500);}
+
+function renderLog(){
+  var as=D.attacks;
+  document.getElementById('lsub').textContent='共 '+as.length+' 次发作记录';
+  var sg=document.getElementById('sg'),ll=document.getElementById('ll');
+  if(!as.length){sg.innerHTML='';ll.innerHTML='<div class="empty">还没有记录</div>';return;}
+  var avg=(as.reduce(function(a,b){return a+b.pain;},0)/as.length).toFixed(1);
+  var md=as.filter(function(a){return a.doses&&a.doses.length>0;}).length;
+  var ne=as.filter(function(a){return a.doses&&a.doses.some(function(d){return d.relief==='没有效果';});}).length;
+  var asl=(as.reduce(function(a,b){return a+(b.sleep||0);},0)/as.length).toFixed(1);
+  sg.innerHTML='<div class="sc"><div class="sv2">'+avg+'</div><div class="slb2">平均疼痛</div></div><div class="sc"><div class="sv2">'+md+'</div><div class="slb2">服药次数</div></div><div class="sc"><div class="sv2">'+as.length+'</div><div class="slb2">总发作次数</div></div><div class="sc"><div class="sv2">'+asl+'h</div><div class="slb2">平均睡眠</div></div>';
+
+  // group by date
+  var byDate={};var dateOrder=[];
+  as.forEach(function(a,i){if(!byDate[a.date]){byDate[a.date]=[];dateOrder.push(a.date);}byDate[a.date].push({a:a,i:i});});
+
+  var h='';
+  dateOrder.forEach(function(date){
+    var attacks=byDate[date];
+    h+='<div class="day-group"><div class="day-label">'+fzh(date)+(attacks.length>1?' · '+attacks.length+'次发作':'')+'</div>';
+    attacks.forEach(function(obj){
+      var e=obj.a;var i=obj.i;
+      var pc=e.pain>=8?'#E24B4A':e.pain>=5?'#BA7517':'#3B6D11';
+      var tags=(e.quality?[e.quality]:[]).concat(e.loc||[]).concat(e.symp||[]).concat(e.trig||[]);
+      h+='<div class="le"><div class="le-top"><span class="le-dt">'+(e.onsetTime||'时间未知')+'</span><span class="le-pain" style="color:'+pc+'">'+e.pain+'/10</span></div>';
+      if(e.dur)h+='<div class="le-row">持续：'+e.dur+'</div>';
+      if(e.doses&&e.doses.length){var mi=e.doses.length+'次服药';var re=e.doses.map(function(d){return(d.time?d.time+' ':'')+( d.relief||'');}).filter(function(s){return s.trim();}).join(' / ');if(re)mi+=' · '+re;h+='<div class="le-row">'+mi+'</div>';}
+      else{h+='<div class="le-row" style="color:var(--tx3);">未服药</div>';}
+      if(tags.length){h+='<div class="le-tags">';tags.forEach(function(t){h+='<span class="le-tag">'+t+'</span>';});h+='</div>';}
+      if(e.sleep||e.mens){var bg=[];if(e.sleep)bg.push('睡眠 '+e.sleep+'h');if(e.mens==='是')bg.push('月经期');h+='<div class="le-bg">背景：'+bg.join(' · ')+'</div>';}
+      var note=e.nzh||e.nen||'';if(note)h+='<div style="font-size:12px;color:var(--tx2);margin-top:5px;">'+note+'</div>';
+      h+='<div><span class="edit-btn" onclick="loadForEdit('+i+')">编辑</span><span class="del-btn" onclick="delAttack('+i+')">删除</span></div>';
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  ll.innerHTML=h;
+}
+
+function sw(name){
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('active',['record','log','export'][i]===name);});
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('active',s.id==='screen-'+name);});
+  if(name==='log')renderLog();
+  if(name==='export')document.getElementById('eb').textContent=bExport();
+}
+
+upP(5);upSl(7);renderMeds();rChips();
+document.getElementById('onset-time').value=nowTime();
+</script>
+</body>
+</html>
